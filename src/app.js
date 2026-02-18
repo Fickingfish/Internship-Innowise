@@ -24,9 +24,7 @@ function isIncluded(haystack, needle) {
 
 export function createApp(doc) {
   const queryInput = doc.getElementById('queryInput');
-  const authorInput = doc.getElementById('authorInput');
-  const searchBtn = doc.getElementById('searchBtn');
-  const liveSearchToggle = doc.getElementById('liveSearchToggle');
+  const authorInput = doc.getElementById('authorInput');  
 
   const resultsEl = doc.getElementById('results');
   const favoritesEl = doc.getElementById('favorites');
@@ -93,6 +91,61 @@ export function createApp(doc) {
     });
   }
 
+  function pickRandomSeedQuery() {
+    const seeds = [
+      'harry potter',
+      'lord of the rings',
+      'tolkien',
+      'mystery',
+      'science fiction',
+      'history',
+      'philosophy',
+      'python programming'
+    ];
+    const idx = Math.floor(Math.random() * seeds.length);
+    return seeds[idx];
+  }
+
+  async function loadInitialBooks() {
+    const seeds = [
+      'harry potter',
+      'lord of the rings',
+      'tolkien',
+      'mystery',
+      'science fiction',
+      'history',
+      'philosophy',
+      'python programming'
+    ];
+
+    // Try up to 5 different seeds with delays to ensure we get books
+    for (let attempt = 0; attempt < 5; attempt++) {
+      try {
+        // Add small delay between retries (except first attempt)
+        if (attempt > 0) {
+          await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+        }
+
+        const seed = seeds[Math.floor(Math.random() * seeds.length)];
+        const books = await searchBooks({ query: seed, author: '' });
+
+        if (books && books.length > 0) {
+          state.books = books;
+          state.lastQuery = seed;
+          state.lastAuthor = '';
+          setStatus(statusEl, 'Explore some suggested books or refine the search above.', 'muted');
+          updateResultsUI();
+          return;
+        }
+      } catch (err) {
+        if (attempt === 4) {
+          console.error('Failed to load initial books after 5 attempts:', err);
+          setStatus(statusEl, 'Type a query to search for books.', 'muted');
+        }
+      }
+    }
+  }
+
   function handleToggleFavorite(book) {
     if (favoritesStore.has(book.key)) {
       favoritesStore.remove(book.key);
@@ -107,11 +160,16 @@ export function createApp(doc) {
   function validateInputs() {
     const q = normalizeQuery(queryInput.value);
     if (!q) {
-      setStatus(statusEl, 'Введите запрос', 'warn');
+      setStatus(statusEl, 'Type a query to search for books.', 'muted');
       state.status = STATUS.idle;
       return { ok: false };
     }
-    return { ok: true, q };
+    if (q.length < 3) {
+      setStatus(statusEl, 'Type at least 3 characters to start searching.', 'muted');
+      state.status = STATUS.idle;
+      return { ok: false }
+    }
+    return { ok: true, q }
   }
 
   async function runSearch() {
@@ -132,7 +190,7 @@ export function createApp(doc) {
       state.lastAuthor = author;
 
       if (!books.length) {
-        setStatus(statusEl, 'Ничего не найдено', 'warn');
+        setStatus(statusEl, 'Nothing found for this query.', 'warn');
       } else {
         setStatus(statusEl, '', 'info');
       }
@@ -144,24 +202,23 @@ export function createApp(doc) {
       state.books = [];
       resultsEl.innerHTML = '';
       setMeta(resultsMetaEl, '');
-      setStatus(statusEl, 'Ошибка сети', 'error');
+      setStatus(statusEl, 'Network error. Please try again.', 'error');
       //eslint-disable-next-line no-console
       console.error(err);
     }
   }
 
   const runSearchDebounced = debounce(() => {
-    if (!liveSearchToggle.checked) return;
     runSearch();
   }, 400);
 
   //Initial UI
   applyTheme(state.theme);
   updateFavoritesUI();
-  setStatus(statusEl, 'Введите запрос', 'muted');
+  setStatus(statusEl, 'Type a query to search for books.', 'muted');
+  loadInitialBooks();
 
   //Events
-  searchBtn?.addEventListener('click', () => runSearch());
   queryInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') runSearch();
   });
@@ -171,10 +228,6 @@ export function createApp(doc) {
     //Author affects both API query and local results filtering
     runSearchDebounced();
     updateResultsUI();
-  });
-
-  liveSearchToggle?.addEventListener('change', () => {
-    if (liveSearchToggle.checked) runSearchDebounced();
   });
 
   themeToggle?.addEventListener('click', () => {

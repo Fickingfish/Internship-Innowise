@@ -90,6 +90,13 @@ export function renderBooksGrid({ root, books, favoritesSet, mode, onToggleFavor
     return;
   }
 
+  //Add special class for favorites grid
+  if (mode === 'favorites') {
+    root.classList.add('grid--favorites');
+  } else {
+    root.classList.remove('grid--favorites');
+  }
+
   const frag = document.createDocumentFragment();
   for (const book of books) {
     const isFav = favoritesSet?.has?.(book.key) ?? false;

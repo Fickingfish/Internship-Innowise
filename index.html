@@ -4,17 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Book Catalog</title>
+      <% const stylesJs = htmlWebpackPlugin.files.js.find(js => js.includes('styles')); %>
+      <% if (stylesJs) { %>
+      <script src="<%= stylesJs %>"></script>
+      <% } %>
   </head>
   <body>
     <header class="header">
       <div class="header__inner">
         <div class="brand" aria-label="Book Catalog">
-          <img class="brand__icon" src="assets/book.svg" alt="" />
+          <img class="brand__icon" src="assets/book.svg" alt="" width="26" height="26" />
           <span class="brand__text">Book Catalog</span>
         </div>
 
         <button id="themeToggle" class="btn btn--ghost" type="button" aria-label="Toggle theme">
-          <img class="btn__icon" src="assets/moon.svg" alt="" />
+          <img class="btn__icon" src="assets/moon.svg" alt="" width="18" height="18" />
           <span class="btn__label">Theme</span>
         </button>
       </div>
@@ -41,36 +45,31 @@
         </div>
 
         <div class="panel__row panel__row--actions">
-          <button id="searchBtn" class="btn btn--primary" type="button">
-            <img class="btn__icon" src="assets/search.svg" alt="" />
-            <span class="btn__label">Find</span>
-          </button>
-
-          <label class="switch">
-            <input id="liveSearchToggle" class="switch__input" type="checkbox" checked />
-            <span class="switch__track" aria-hidden="true"></span>
-            <span class="switch__label">Live search</span>
-          </label>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+        </section>
 
           <div id="status" class="status" role="status" aria-live="polite"></div>
         </div>
       </section>
 
-      <section class="section" aria-label="Results">
-        <div class="section__head">
-          <h2 class="section__title">Results</h2>
-          <div id="resultsMeta" class="section__meta"></div>
-        </div>
-        <div id="results" class="grid" aria-live="polite"></div>
-      </section>
+      <div class="layout-main" aria-label="Results and favorites">
+        <section class="section section--results" aria-label="Results">
+          <div class="section__head">
+            <h2 class="section__title">Results</h2>
+            <div id="resultsMeta" class="section__meta"></div>
+          </div>
+          <div id="results" class="grid" aria-live="polite"></div>
+        </section>
 
-      <section class="section" aria-label="Favorites">
-        <div class="section__head">
-          <h2 class="section__title">Favorites</h2>
-          <div id="favoritesMeta" class="section__meta"></div>
-        </div>
-        <div id="favorites" class="grid"></div>
-      </section>
+      <section class="section section--favorites" aria-label="Favorites">
+          <div class="section__head">
+            <h2 class="section__title">Favorites</h2>
+            <div id="favoritesMeta" class="section__meta"></div>
+          </div>
+          <div id="favorites" class="grid"></div>
+        </section>
+      </div>
     </main>
 
     <footer class="footer">
@@ -79,6 +78,9 @@
       </div>
     </footer>
 
-    <!-- Webpack will inject app.js here -->
+    <% const mainJs = htmlWebpackPlugin.files.js.find(js => js.includes('main')); %>
+    <% if (mainJs) { %>
+    <script defer src="<%= mainJs %>"></script>
+    <% } %>
   </body>
 </html>
