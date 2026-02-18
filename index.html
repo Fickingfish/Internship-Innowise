@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Catalog</title>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__inner">
+        <div class="brand" aria-label="Book Catalog">
+          <img class="brand__icon" src="assets/book.svg" alt="" />
+          <span class="brand__text">Book Catalog</span>
+        </div>
+
+        <button id="themeToggle" class="btn btn--ghost" type="button" aria-label="Toggle theme">
+          <img class="btn__icon" src="assets/moon.svg" alt="" />
+          <span class="btn__label">Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="panel" aria-label="Search">
+        <div class="panel__row">
+          <label class="field">
+            <span class="field__label">Query</span>
+            <input
+              id="queryInput"
+              class="input"
+              type="text"
+              placeholder="Harry Potter / Tolkien / magic..."
+              autocomplete="off"
+            />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Author (optional)</span>
+            <input id="authorInput" class="input" type="text" placeholder="Rowling" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="panel__row panel__row--actions">
+          <button id="searchBtn" class="btn btn--primary" type="button">
+            <img class="btn__icon" src="assets/search.svg" alt="" />
+            <span class="btn__label">Find</span>
+          </button>
+
+          <label class="switch">
+            <input id="liveSearchToggle" class="switch__input" type="checkbox" checked />
+            <span class="switch__track" aria-hidden="true"></span>
+            <span class="switch__label">Live search</span>
+          </label>
+
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Results">
+        <div class="section__head">
+          <h2 class="section__title">Results</h2>
+          <div id="resultsMeta" class="section__meta"></div>
+        </div>
+        <div id="results" class="grid" aria-live="polite"></div>
+      </section>
+
+      <section class="section" aria-label="Favorites">
+        <div class="section__head">
+          <h2 class="section__title">Favorites</h2>
+          <div id="favoritesMeta" class="section__meta"></div>
+        </div>
+        <div id="favorites" class="grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer__inner">
+        Data from <a class="link" href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a>
+      </div>
+    </footer>
+
+    <!-- Webpack will inject app.js here -->
+  </body>
+</html>
