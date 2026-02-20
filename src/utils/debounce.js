@@ -1,4 +1,4 @@
-//Debounce utility
+// Debounce utility
 export function debounce(fn, delayMs = 300) {
   let timerId = null;
 

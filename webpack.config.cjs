@@ -7,25 +7,26 @@ module.exports = (_env, argv) => {
 
   return {
     target: 'web',
-    entry: path.resolve(__dirname, 'src', 'main.js'),
+    entry: {
+      styles: path.resolve(__dirname, 'src', 'styles-entry.js'),
+      main: path.resolve(__dirname, 'src', 'main.js')
+    },
     output: {
       path: path.resolve(__dirname, 'dist'),
-      filename: 'app.js',
+      filename: '[name].js',
       clean: true,
-      //Keep relative paths so dist/index.html works when opened as a static file.
+      // Keep relative paths so dist/index.html works when opened as a static file.
       publicPath: ''
     },
     devtool: isProd ? false : 'source-map',
     optimization: {
-      //Requirement: a single JS file.
       splitChunks: false,
       runtimeChunk: false
     },
     plugins: [
       new HtmlWebpackPlugin({
         template: path.resolve(__dirname, 'index.html'),
-        inject: 'body',
-        scriptLoading: 'defer',
+        inject: false,
         minify: isProd
           ? {
               collapseWhitespace: true,
@@ -58,7 +59,7 @@ module.exports = (_env, argv) => {
       hot: true,
       client: {
         overlay: true
-      }
+      },
     },
     module: {
       rules: [

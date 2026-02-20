@@ -1,9 +1,5 @@
-// Styles are injected via JS to keep the build output limited to:
-// - dist/index.html
-// - dist/app.js
-// - dist/assets/* (icons)
 export function injectStyles() {
-  const css = `
+    const css = `
   :root{
     --bg: #0b1220;
     --panel: rgba(255,255,255,.06);
@@ -36,10 +32,7 @@ export function injectStyles() {
     margin:0;
     font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
     color: var(--text);
-    background:
-      radial-gradient(1200px 600px at 10% -10%, rgba(110,168,255,.18), transparent 55%),
-      radial-gradient(900px 500px at 90% 0%, rgba(255,107,107,.10), transparent 60%),
-      var(--bg);
+    background: var(--bg);
   }
 
   a{ color: inherit; }
@@ -72,6 +65,22 @@ export function injectStyles() {
     max-width: 1100px;
     margin: 0 auto;
     padding: 18px 16px 44px;
+  }
+
+  .layout-main{
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr);
+    gap: 16px;
+    align-items: flex-start;
+    margin-top: 18px;
+  }
+  @media (max-width: 900px){
+    .layout-main{
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .section--favorites{
+      position: static;
+    }
   }
 
   .panel{
@@ -120,6 +129,12 @@ export function injectStyles() {
   .btn--small{ padding: 9px 10px; font-size: 13px; }
   .btn__icon{ width: 18px; height: 18px; }
 
+  /* Make icons readable on dark theme by inverting their colors */
+  body:not([data-theme="light"]) .brand__icon,
+  body:not([data-theme="light"]) .btn__icon{
+    filter: invert(1) brightness(1.1);
+  }
+
   .switch{ display:flex; align-items:center; gap: 10px; color: var(--muted); font-size: 13px; }
   .switch__input{ position:absolute; opacity:0; pointer-events:none; }
   .switch__track{
@@ -149,13 +164,20 @@ export function injectStyles() {
     padding: 0 4px;
   }
   .status[data-tone="error"]{ color: var(--danger); }
-  .status[data-tone="warn"]{ color: rgba(255,214,102,.95); }
+  .status[data-tone="warn"]{ color: rgba(255,214,102,.7); }
+  body[data-theme="light"] .status[data-tone="warn"]{ color: #111827; }
   .status[data-tone="muted"]{ color: var(--muted); }
 
   .section{ margin-top: 18px; }
   .section__head{ display:flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 10px 2px; }
   .section__title{ margin: 0; font-size: 16px; letter-spacing: .2px; }
   .section__meta{ color: var(--muted); font-size: 13px; }
+
+  .section--favorites{
+    position: sticky;
+    top: 96px; /* below header + search panel spacing */
+    align-self: flex-start;
+  }
 
   .grid{
     display:grid;
@@ -164,6 +186,11 @@ export function injectStyles() {
   }
   @media (max-width: 980px){ .grid{ grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @media (max-width: 620px){ .grid{ grid-template-columns: 1fr; } }
+
+  .grid--favorites{
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
 
   .card{
     background: var(--panel);
@@ -174,6 +201,33 @@ export function injectStyles() {
     min-height: 140px;
   }
   .card__media{ width: 92px; background: rgba(0,0,0,.10); display:flex; align-items: stretch; justify-content: stretch; }
+
+  .grid--favorites .card{
+    min-height: 100px;
+  }
+  .grid--favorites .card__media{
+    width: 70px;
+    flex-shrink: 0;
+  }
+  .grid--favorites .card__body{
+    padding: 10px;
+    gap: 6px;
+  }
+  .grid--favorites .card__title{
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .grid--favorites .card__meta{
+    font-size: 11px;
+    gap: 3px;
+  }
+  .grid--favorites .card__actions{
+    margin-top: auto;
+  }
+  .grid--favorites .btn--small{
+    padding: 6px 10px;
+    font-size: 12px;
+  }
   .cover{
     width: 100%;
     height: 100%;
