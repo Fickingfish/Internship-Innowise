@@ -1,8 +1,6 @@
-const API_BASE = 'https://openlibrary.org';
+import { toArray } from '../utils/helpers.js';
 
-function toArray(value) {
-  return Array.isArray(value) ? value : [];
-}
+const API_BASE = 'https://openlibrary.org';
 
 function pickBook(doc) {
   return {
@@ -15,8 +13,8 @@ function pickBook(doc) {
 }
 
 
-//Searches books via Open Library Search API.
-export async function searchBooks({ query, author }) {
+// Searches books via Open Library Search API.
+export async function searchBooks({ query, author }, signal) {
   const q = String(query ?? '').trim();
   const authorValue = String(author ?? '').trim();
 
@@ -31,7 +29,7 @@ export async function searchBooks({ query, author }) {
     params.set('limit', '40');
 
     const url = `${API_BASE}/search.json?${params.toString()}`;
-    const res = await fetch(url, { method: 'GET' });
+    const res = await fetch(url, { method: 'GET', signal });
     if (!res.ok) {
       throw new Error(`Open Library error: ${res.status}`);
     }

@@ -46,6 +46,9 @@ export function createApp(doc) {
     theme: themeStore.get()
   };
 
+   let initialQuery = '';
+   let currentController = null;
+
   function applyTheme(theme) {
     doc.body.dataset.theme = theme;
     const icon = themeToggle?.querySelector('img');
@@ -91,7 +94,7 @@ export function createApp(doc) {
     });
   }
 
-  function pickRandomSeedQuery() {
+  function pickInitialQuery() {
     const seeds = [
       'harry potter',
       'lord of the rings',
@@ -102,47 +105,39 @@ export function createApp(doc) {
       'philosophy',
       'python programming'
     ];
-    const idx = Math.floor(Math.random() * seeds.length);
-    return seeds[idx];
+    return seeds[Math.floor(Math.random() * seeds.length)];
   }
 
+
   async function loadInitialBooks() {
-    const seeds = [
-      'harry potter',
-      'lord of the rings',
-      'tolkien',
-      'mystery',
-      'science fiction',
-      'history',
-      'philosophy',
-      'python programming'
-    ];
+    if (currentController) {
+      currentController.abort();
+    }
+    currentController = new AbortController();
+    const signal = currentController.signal;
 
-    // Try up to 5 different seeds with delays to ensure we get books
-    for (let attempt = 0; attempt < 5; attempt++) {
-      try {
-        // Add small delay between retries (except first attempt)
-        if (attempt > 0) {
-          await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
-        }
+    const query = initialQuery || pickInitialQuery(); 
+    if (!initialQuery) initialQuery = query; 
 
-        const seed = seeds[Math.floor(Math.random() * seeds.length)];
-        const books = await searchBooks({ query: seed, author: '' });
-
-        if (books && books.length > 0) {
-          state.books = books;
-          state.lastQuery = seed;
-          state.lastAuthor = '';
-          setStatus(statusEl, 'Explore some suggested books or refine the search above.', 'muted');
-          updateResultsUI();
-          return;
-        }
-      } catch (err) {
-        if (attempt === 4) {
-          console.error('Failed to load initial books after 5 attempts:', err);
-          setStatus(statusEl, 'Type a query to search for books.', 'muted');
-        }
+    setStatus(statusEl, 'Loading...', 'info');
+    try {
+      const books = await searchBooks({ query, author: '', signal });
+      if (books && books.length > 0) {
+        state.books = books;
+        state.lastQuery = '';      
+        state.lastAuthor = '';      
+        setStatus(statusEl, 'Explore some suggested books or refine the search above.', 'muted');
+        updateResultsUI();
+      } else {
+        setStatus(statusEl, 'No books found. Try another search.', 'warn');
       }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        console.log('Initial request aborted');
+        return;
+      }
+      setStatus(statusEl, 'Network error. Please try again.', 'error');
+      console.error(err);
     }
   }
 
@@ -167,12 +162,18 @@ export function createApp(doc) {
     if (q.length < 3) {
       setStatus(statusEl, 'Type at least 3 characters to start searching.', 'muted');
       state.status = STATUS.idle;
-      return { ok: false }
+      return { ok: false };
     }
-    return { ok: true, q }
+    return { ok: true, q };
   }
 
   async function runSearch() {
+    if (currentController) {
+      currentController.abort();
+    }
+    currentController = new AbortController();
+    const signal = currentController.signal;
+
     const { ok, q } = validateInputs();
     if (!ok) return;
 
@@ -197,13 +198,17 @@ export function createApp(doc) {
 
       updateResultsUI();
     } catch (err) {
-      //Network error / API error
+      if (err.name === 'AbortError') {
+        console.log('Request aborted');
+        return;
+      }
+      // Network error / API error
       state.status = STATUS.error;
       state.books = [];
       resultsEl.innerHTML = '';
       setMeta(resultsMetaEl, '');
       setStatus(statusEl, 'Network error. Please try again.', 'error');
-      //eslint-disable-next-line no-console
+      // eslint-disable-next-line no-console
       console.error(err);
     }
   }
@@ -212,21 +217,37 @@ export function createApp(doc) {
     runSearch();
   }, 400);
 
-  //Initial UI
+  // Initial UI
   applyTheme(state.theme);
   updateFavoritesUI();
   setStatus(statusEl, 'Type a query to search for books.', 'muted');
   loadInitialBooks();
 
-  //Events
+  // Events
+   const handleSearchInput = debounce(() => {
+    const q = normalizeQuery(queryInput.value);
+    if (q === '') {
+      loadInitialBooks();
+    } else {
+      runSearch();
+    }
+  }, 400);
+
   queryInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') runSearch();
+    if (e.key === 'Enter') {
+      const q = normalizeQuery(queryInput.value);
+      if (q === '') {
+        loadInitialBooks();
+      } else {
+        runSearch();
+      }
+    }
   });
 
-  queryInput?.addEventListener('input', () => runSearchDebounced());
+  queryInput?.addEventListener('input', handleSearchInput);
   authorInput?.addEventListener('input', () => {
-    //Author affects both API query and local results filtering
-    runSearchDebounced();
+    // Author affects both API query and local results filtering
+    handleSearchInput();
     updateResultsUI();
   });
 

@@ -1,3 +1,5 @@
+import { toArray } from '../utils/helpers.js';
+
 const STORAGE_KEY = 'bookCatalog:favorites';
 
 function safeJsonParse(value, fallback) {
@@ -6,10 +8,6 @@ function safeJsonParse(value, fallback) {
   } catch {
     return fallback;
   }
-}
-
-function toArray(value) {
-  return Array.isArray(value) ? value : [];
 }
 
 function normalizeBook(book) {
@@ -23,19 +21,25 @@ function normalizeBook(book) {
 }
 
 export function createFavoritesStore(storage) {
+  let cache = null;
+
   function readAll() {
+    if (cache !== null) return cache;
+
     const raw = storage.getItem(STORAGE_KEY);
     const parsed = safeJsonParse(raw, []);
     const books = toArray(parsed).map(normalizeBook).filter((b) => b.key);
 
-    //Ensure uniqueness by key
+    // Ensure uniqueness by key
     const map = new Map();
     for (const b of books) map.set(b.key, b);
+    cache = Array.from(map.values());
     return Array.from(map.values());
   }
 
   function writeAll(books) {
     storage.setItem(STORAGE_KEY, JSON.stringify(books));
+    cache = books;
   }
 
   return {

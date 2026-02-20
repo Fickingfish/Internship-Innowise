@@ -41,7 +41,7 @@ function createCover(coverId) {
   img.alt = '';
   img.src = url;
   img.addEventListener('error', () => {
-    //Fallback when cover URL is broken
+    // Fallback when cover URL is broken
     const placeholder = el('div', 'cover cover--placeholder', 'No cover');
     img.replaceWith(placeholder);
   });
@@ -90,7 +90,7 @@ export function renderBooksGrid({ root, books, favoritesSet, mode, onToggleFavor
     return;
   }
 
-  //Add special class for favorites grid
+  // Add special class for favorites grid
   if (mode === 'favorites') {
     root.classList.add('grid--favorites');
   } else {
